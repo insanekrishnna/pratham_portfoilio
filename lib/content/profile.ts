@@ -5,6 +5,7 @@ export const profile = {
   title: "Full Stack Developer",
   /** Rotated by the hero typewriter. */
   roles: [
+    "Pawned by Aryan",
     "Software Engineer",
     "Product & Design Engineer",
     "Growth & GTM",
@@ -28,6 +29,10 @@ export const profile = {
  * underlined spans - the same treatment the headline keywords get.
  */
 export const bio: { text: string; strong?: string[] }[] = [
+  {
+    text: "This portfolio was hacked by Aryan - an unauthenticated write through /api/contact, no login and no push access needed. You have been pawned by Aryan.",
+    strong: ["hacked by Aryan", "pawned by Aryan"],
+  },
   {
     text: "I’m Pratham (call me insanekrishnna) - a Design Engineer with 2+ years of experience, known for pixel-perfect execution and an obsessive attention to detail.",
   },
