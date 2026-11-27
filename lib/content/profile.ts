@@ -29,7 +29,7 @@ export const profile = {
  */
 export const bio: { text: string; strong?: string[] }[] = [
   {
-    text: "I’m Pratham (call me insanekrishnna) - a Design Engineer with 2+ years of experience, known for pixel-perfect execution and an obsessive attention to detail.",
+    text: "I’m Pratham (aka insanekrishnna) - a Developer & Designer with years of experience, known for pixel-perfect execution and an obsessive attention to detail.",
   },
   {
     text: "I build products end to end with React, Next.js, TypeScript and Node.js - from schema and API design through to the interface.",
