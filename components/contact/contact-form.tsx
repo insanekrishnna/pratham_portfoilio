@@ -14,6 +14,10 @@ type FormState = "idle" | "loading" | "success" | "error"
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MIN_MESSAGE = 10
+// Caps and the honeypot name mirror app/api/contact/route.ts.
+const MAX_EMAIL = 254
+const MAX_MESSAGE = 2000
+const HONEYPOT_FIELD = "referral_code"
 
 /** Posts to /api/contact, which relays over SMTP. */
 export function ContactForm() {
@@ -21,6 +25,7 @@ export function ContactForm() {
   const [feedback, setFeedback] = useState<string | null>(null)
   const [email, setEmail] = useState("")
   const [body, setBody] = useState("")
+  const [trap, setTrap] = useState("")
   const { tap } = useUiFeedback()
 
   const canSubmit = useMemo(
@@ -39,7 +44,11 @@ export function ContactForm() {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), message: body.trim() }),
+        body: JSON.stringify({
+          email: email.trim(),
+          message: body.trim(),
+          [HONEYPOT_FIELD]: trap,
+        }),
       })
 
       if (!response.ok) {
@@ -61,6 +70,23 @@ export function ContactForm() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-5" noValidate>
+      {/* Honeypot: off screen, out of the tab order and hidden from
+          assistive tech, so a person never fills it in. A bot filling
+          every input does, and the API drops that submission. The name is
+          deliberately not one a browser or password manager autofills. */}
+      <div className="sr-only" aria-hidden>
+        <label htmlFor="contact-referral">Referral code</label>
+        <input
+          id="contact-referral"
+          type="text"
+          name={HONEYPOT_FIELD}
+          tabIndex={-1}
+          autoComplete="off"
+          value={trap}
+          onChange={(event) => setTrap(event.target.value)}
+        />
+      </div>
+
       <div className="space-y-2">
         <Label htmlFor="contact-email">Your email</Label>
         <Input
@@ -69,6 +95,7 @@ export function ContactForm() {
           name="email"
           autoComplete="email"
           placeholder="you@example.com"
+          maxLength={MAX_EMAIL}
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           required
@@ -83,6 +110,7 @@ export function ContactForm() {
           rows={6}
           placeholder="What are you building, and where do you want help?"
           className="min-h-32 resize-none"
+          maxLength={MAX_MESSAGE}
           value={body}
           onChange={(event) => setBody(event.target.value)}
           required
